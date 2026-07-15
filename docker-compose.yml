@@ -1,0 +1,88 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    restart: unless-stopped
+
+  auth-service:
+    build:
+      context: ./services
+      args:
+        SERVICE: auth-service
+    container_name: auth-service
+    environment:
+      SERVICE_NAME: auth
+      INSTANCE_ID: auth-a
+      APP_VERSION: "1.0"
+    ports:
+      - "18081:8080"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  account-service:
+    build:
+      context: ./services
+      args:
+        SERVICE: account-service
+    container_name: account-service
+    environment:
+      SERVICE_NAME: account
+      INSTANCE_ID: acct-a
+      APP_VERSION: "1.0"
+    ports:
+      - "18082:8080"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  payment-service:
+    build:
+      context: ./services
+      args:
+        SERVICE: payment-service
+    container_name: payment-service
+    environment:
+      SERVICE_NAME: payment
+      INSTANCE_ID: pay-a
+      APP_VERSION: "1.0"
+    ports:
+      - "18083:8080"
+    depends_on:
+      - redis
+      - account-service
+      - ledger-service
+      - notification-service
+    restart: unless-stopped
+
+  ledger-service:
+    build:
+      context: ./services
+      args:
+        SERVICE: ledger-service
+    container_name: ledger-service
+    environment:
+      SERVICE_NAME: ledger
+      INSTANCE_ID: ldg-a
+      APP_VERSION: "1.0"
+    ports:
+      - "18084:8080"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  notification-service:
+    build:
+      context: ./services
+      args:
+        SERVICE: notification-service
+    container_name: notification-service
+    environment:
+      SERVICE_NAME: notify
+      INSTANCE_ID: ntf-a
+      APP_VERSION: "1.0"
+    ports:
+      - "18085:8080"
+    depends_on:
+      - redis
+    restart: unless-stopped
